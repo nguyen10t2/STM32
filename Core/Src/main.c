@@ -108,38 +108,33 @@ int main(void)
   MX_TIM6_Init();
   MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
-  Task_Init();
 
   // Start UART Receive Interrupt
   HAL_UART_Receive_IT(&huart1, &rx_data, 1);
   /* USER CODE END 2 */
-  DS1307_Init();
-  SH1106_Init();
-  TM_MFRC522_Init();
+  // DS1307_Init();
+  // SH1106_Init();
+  // TM_MFRC522_Init();
+  Task_Init();
 
-  char buffer[30];
+  // char buffer[30];
   // DS1307_TimeTypeDef setTime = { .sec = 10, .min = 15, .hour = 14, .day = 7, .month = 5, .year = 26, .date = 9};
   // DS1307_TimeTypeDef getTime;
   // SetTime(&setTime);
 
-  uint8_t cardId[5];
-  sprintf(buffer, "Hello");
-  SH1106_GotoXY(12, 10);
-  SH1106_Puts(buffer, &Font_11x18, 1);
-  SH1106_UpdateScreen();
+  // uint8_t cardId[5];
+  // sprintf(buffer, "Hello");
+  // SH1106_GotoXY(12, 10);
+  // SH1106_Puts(buffer, &Font_11x18, 1);
+  // SH1106_UpdateScreen();
 
-  // SH1106_Init();
-  // DS1307_Init();
-  // TM_MFRC522_Init();
-
-  // char buffer[30];
   // uint8_t cardId[5];
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // HAL_Delay(200);
+    HAL_Delay(200);
     Task_Run();
     // GetTime(&getTime);
     // sprintf(buffer, "20%02d/%02d/%02d %02d:%02d:%02d\r\n", getTime.year, getTime.month, getTime.date, getTime.hour, getTime.min, getTime.sec);
@@ -156,7 +151,7 @@ int main(void)
     // SH1106_UpdateScreen();
     // HAL_Delay(1000);
 
-    HAL_Delay(200);
+    // HAL_Delay(200);
     // HAL_GPIO_WritePin(GPIOG, GPIO_PIN_13 | GPIO_PIN_14, GPIO_PIN_RESET);
     // if (TM_MFRC522_Check(cardId) == MI_OK) {
     //   sprintf(buffer, "%x%x%x%x%x", cardId[0], cardId[1], cardId[2], cardId[3], cardId[4]);
