@@ -18,21 +18,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "i2c.h"
-#include "spi.h"
-#include "tim.h"
-#include "usart.h"
-#include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
-#include <stdio.h>
-#include <string.h>
-#include "task.h"
-#include "ds1307.h"
-#include "SH1106.h"
-#include "tm_stm32f4_mfrc522.h"
 
 /* USER CODE END Includes */
 
@@ -54,19 +42,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-char rx_buf[100];
-uint8_t rx_idx = 0;
-uint8_t rx_data;
 
-// Flag flags
-volatile uint8_t cmd_received = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-uint8_t hex2int(char c);
-void ProcessCommand(char* cmd);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -102,75 +84,14 @@ int main(void)
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_I2C3_Init();
-  MX_USART1_UART_Init();
-  MX_TIM6_Init();
-  MX_SPI4_Init();
   /* USER CODE BEGIN 2 */
-  Task_Init();
 
-  // Start UART Receive Interrupt
-  HAL_UART_Receive_IT(&huart1, &rx_data, 1);
   /* USER CODE END 2 */
-  DS1307_Init();
-  SH1106_Init();
-  TM_MFRC522_Init();
-
-  char buffer[30];
-  // DS1307_TimeTypeDef setTime = { .sec = 10, .min = 15, .hour = 14, .day = 7, .month = 5, .year = 26, .date = 9};
-  // DS1307_TimeTypeDef getTime;
-  // SetTime(&setTime);
-
-  uint8_t cardId[5];
-  sprintf(buffer, "Hello");
-  SH1106_GotoXY(12, 10);
-  SH1106_Puts(buffer, &Font_11x18, 1);
-  SH1106_UpdateScreen();
-
-  // SH1106_Init();
-  // DS1307_Init();
-  // TM_MFRC522_Init();
-
-  // char buffer[30];
-  // uint8_t cardId[5];
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // HAL_Delay(200);
-    Task_Run();
-    // GetTime(&getTime);
-    // sprintf(buffer, "20%02d/%02d/%02d %02d:%02d:%02d\r\n", getTime.year, getTime.month, getTime.date, getTime.hour, getTime.min, getTime.sec);
-    // sprintf(buffer, "20%02d/%02d/%02d ", getTime.year, getTime.month, getTime.date);
-    // HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), 1000);
-
-    // SH1106_GotoXY(5, 0);
-    // SH1106_Puts(buffer, &Font_11x18, 1);
-
-    // sprintf(buffer, "%02d:%02d:%02d", getTime.hour, getTime.min, getTime.sec);
-    // SH1106_GotoXY(5, 20);
-    // SH1106_Puts(buffer, &Font_11x18, 1);
-
-    // SH1106_UpdateScreen();
-    // HAL_Delay(1000);
-
-    HAL_Delay(200);
-    // HAL_GPIO_WritePin(GPIOG, GPIO_PIN_13 | GPIO_PIN_14, GPIO_PIN_RESET);
-    // if (TM_MFRC522_Check(cardId) == MI_OK) {
-    //   sprintf(buffer, "%x%x%x%x%x", cardId[0], cardId[1], cardId[2], cardId[3], cardId[4]);
-    //   HAL_GPIO_WritePin(GPIOG, GPIO_PIN_13, GPIO_PIN_SET);
-    // }
-    // else {
-    //   sprintf(buffer, "----------");
-    //   HAL_GPIO_WritePin(GPIOG, GPIO_PIN_14, GPIO_PIN_SET);
-    // }
-
-    // HAL_UART_Transmit(&huart1, (uint8_t*)buffer, strlen(buffer), 1000);
-    // SH1106_GotoXY(12, 10);
-    // SH1106_Puts(buffer, &Font_11x18, 1);
-    // SH1106_UpdateScreen();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -190,27 +111,21 @@ void SystemClock_Config(void)
   /** Configure the main internal regulator output voltage
   */
   __HAL_RCC_PWR_CLK_ENABLE();
-  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE3);
 
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
-  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = 4;
-  RCC_OscInitStruct.PLL.PLLN = 180;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
+  RCC_OscInitStruct.PLL.PLLM = 8;
+  RCC_OscInitStruct.PLL.PLLN = 50;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
   RCC_OscInitStruct.PLL.PLLQ = 4;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
-  {
-    Error_Handler();
-  }
-
-  /** Activate the Over-Drive mode
-  */
-  if (HAL_PWREx_EnableOverDrive() != HAL_OK)
   {
     Error_Handler();
   }
@@ -224,34 +139,13 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_5) != HAL_OK)
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
   {
     Error_Handler();
   }
 }
 
 /* USER CODE BEGIN 4 */
-
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-    if (huart->Instance == USART1)
-    {
-    if (!cmd_received)
-    {
-      if (rx_data == '\r' || rx_data == '\n')
-      {
-        rx_buf[rx_idx] = '\0';
-        cmd_received = 1;
-      }
-      else if (rx_idx < sizeof(rx_buf) - 1)
-      {
-        rx_buf[rx_idx++] = rx_data;
-      }
-    }
-
-      HAL_UART_Receive_IT(&huart1, &rx_data, 1);
-    }
-}
 
 /* USER CODE END 4 */
 
