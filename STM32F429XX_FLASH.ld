@@ -65,6 +65,7 @@ MEMORY
 RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 192K
 CCMRAM (xrw)      : ORIGIN = 0x10000000, LENGTH = 64K
 FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 2048K
+SDRAM (xrw)     : ORIGIN = 0xD0000000, LENGTH = 8M
 }
 
 /* Define output sections */
@@ -214,6 +215,22 @@ SECTIONS
   } >RAM
 
 
+
+  /* TouchGFX sections */
+  TouchGFX_Framebuffer (NOLOAD) :
+  {
+    *(TouchGFX_Framebuffer TouchGFX_Framebuffer*)
+  } >SDRAM
+
+  ExtFlashSection :
+  {
+    *(ExtFlashSection ExtFlashSection*)
+  } >FLASH
+
+  IntFlashSection :
+  {
+    *(IntFlashSection IntFlashSection*)
+  } >FLASH
 
   /* Remove information from the standard libraries */
   /DISCARD/ :
